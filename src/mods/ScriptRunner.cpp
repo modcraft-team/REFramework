@@ -482,11 +482,12 @@ void ScriptState::run_script(const std::string& p) {
 
         m_lua.safe_script_file(p);
     } catch (const std::exception& e) {
+        // No message box: it holds the game until someone at the screen closes it.
         ScriptRunner::get()->spew_error(e.what());
-        api::re::msg(e.what());
+        spdlog::error("[ScriptState] {}", e.what());
     } catch (...) {
         ScriptRunner::get()->spew_error((std::stringstream{} << "Unknown error when running script " << p).str());
-        api::re::msg((std::stringstream{} << "Unknown error when running script " << p).str().c_str());
+        spdlog::error("[ScriptState] Unknown error when running script {}", p);
     }
 
     m_lua["package"]["path"] = old_path;
@@ -1375,6 +1376,12 @@ void ScriptRunner::on_draw_ui() {
         std::scoped_lock _{ m_access_mutex };
 
         const bool scripts_initialized = !m_states.empty();
+        const bool reveal = std::exchange(m_reveal_generated_ui, false);
+
+        if (reveal) {
+            ImGui::SetNextItemOpen(true);
+            ImGui::SetScrollHereY(0.0f);
+        }
 
         if (reframework::ui::persistent_tree_item(
                 reframework::ui::TreeStateSource::Native,

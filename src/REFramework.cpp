@@ -47,6 +47,7 @@ extern "C" {
 #include <sdk/GameIdentity.hpp>
 
 #include "ExceptionHandler.hpp"
+#include "DebugApi.hpp"
 #include "LicenseStrings.hpp"
 #include "mods/REFrameworkConfig.hpp"
 #include "mods/IntegrityCheckBypass.hpp"
@@ -930,6 +931,10 @@ void REFramework::run_imgui_frame(bool from_present) {
 
     if (!from_present) {
         call_on_frame();
+
+        if (is_init_ok) {
+            DebugApi::get().on_frame();
+        }
     }
 
     draw_ui();

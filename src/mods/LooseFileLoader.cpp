@@ -73,14 +73,6 @@ void LooseFileLoader::on_draw_ui() {
         return;
     }
 
-    auto clear_existence_cache = [&]() {
-        std::unique_lock _{m_files_on_disk_mutex};
-        m_files_on_disk.clear();
-        m_seen_files.clear();
-        m_cache_hits = 0;
-        m_uncached_hits = 0;
-    };
-
     if (m_enabled->draw("Enable Loose File Loader")) {
         clear_existence_cache();
         g_framework->request_save_config();
@@ -151,6 +143,15 @@ void LooseFileLoader::on_draw_ui() {
     }
 
     m_texture_loader.on_draw_ui();
+}
+
+void LooseFileLoader::clear_existence_cache() {
+    std::unique_lock _{m_files_on_disk_mutex};
+    m_files_on_disk.clear();
+    m_seen_files.clear();
+    m_cache_hits = 0;
+    m_uncached_hits = 0;
+    ++m_cache_generation;
 }
 
 void LooseFileLoader::hook() {
@@ -377,6 +378,13 @@ bool LooseFileLoader::handle_path(const wchar_t* path, size_t hash) {
             // Intended to get rid of mutex usage which can be a bottleneck
             static thread_local std::unordered_set<size_t> files_on_disk_local{};
             static thread_local std::unordered_set<size_t> seen_files_local{};
+            static thread_local uint32_t generation_local{};
+
+            if (const auto generation = m_cache_generation.load(); generation_local != generation) {
+                files_on_disk_local.clear();
+                seen_files_local.clear();
+                generation_local = generation;
+            }
 
             {
                 // No need to lock a mutex as these are thread_local

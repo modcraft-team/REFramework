@@ -1,6 +1,7 @@
 #pragma once
 
 #include <sdk/GameIdentity.hpp>
+#include <atomic>
 #include <deque>
 #include <unordered_set>
 #include <spdlog/spdlog.h>
@@ -34,6 +35,9 @@ public:
 
     bool can_loosely_load_file(const wchar_t* path);
 
+    // Forgets which files exist, so that ones added while the game runs are found.
+    void clear_existence_cache();
+
     LooseTextureLoader& get_texture_loader() { return m_texture_loader; }
 
 private:
@@ -66,6 +70,7 @@ private:
     std::unordered_set<size_t> m_files_on_disk{};
     std::unordered_set<size_t> m_seen_files{};
     std::shared_mutex m_files_on_disk_mutex{};
+    std::atomic<uint32_t> m_cache_generation{}; // Tells threads to drop their own copies
 
     std::unique_ptr<FunctionHook> m_path_to_hash_hook{nullptr};
 

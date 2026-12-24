@@ -25,6 +25,8 @@ class RETypes;
 // Global facilitator
 class REFramework {
 private:
+    friend class DebugApi;
+
     void hook_monitor();
     std::atomic<uint32_t> m_do_not_hook_d3d_count{0};
 

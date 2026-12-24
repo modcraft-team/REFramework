@@ -139,6 +139,8 @@ struct ParsedType {
 
 class ObjectExplorer : public Tool {
 public:
+    friend class DebugApi;
+
     static std::shared_ptr<ObjectExplorer>& get();
 
 public:
