@@ -1533,6 +1533,8 @@ if(REF_BUILD_FRAMEWORK AND CMAKE_SIZEOF_VOID_P EQUAL 8) # build-framework
 		"src/D3D12Hook.hpp"
 		"src/DInputHook.cpp"
 		"src/DInputHook.hpp"
+		"src/DebugApi.cpp"
+		"src/DebugApi.hpp"
 		"src/DisasmUtils.hpp"
 		"src/ExceptionHandler.cpp"
 		"src/ExceptionHandler.hpp"
